@@ -41,7 +41,7 @@ function modal(html){$('#content').innerHTML=html;$('#modal').showModal()}
 $('.close').onclick=()=>$('#modal').close();
 $('#guideBtn').onclick=()=>modal('<h2>راهنمای بازی</h2>'+guide('در هر منطقه یک تقسیم داریم. در روش چکشی، یک رقم را پیدا کن، ضرب کن و سپس کم کن. هر جا خواستی «راهنمایی» را بزن.')+'<p>با حل هر سؤال یک کلید می‌گیری. هشت کلید درِ صندوق را باز می‌کنند. می‌توانی با رقم‌های فارسی یا انگلیسی بنویسی. نام و پیشرفتت در همین مرورگر ذخیره می‌شود.</p>');
 function map(){return '<section class="section" id="map"><div class="sectionHead"><h2>نقشه ماجراجویی</h2><span class="keys">⚿　'+fa(idx())+' از ۸ کلید طلایی</span></div><div class="route">'+regions.map((r,i)=>'<button class="node '+(i<idx()?'done':i===idx()?'current':'')+'" data-region="'+i+'" style="--scenery:var(--region'+i+')" aria-label="'+r[0]+'، مرحله '+fa(i+1)+'"><small>'+fa(i+1)+'</small>'+(i===idx()&&state.name?'<span class="traveler" title="کاوشگر">🧑‍🚀</span>':'')+'<i>'+r[1]+'</i><b>'+r[0]+'</b>'+(i<idx()?'<span class="gold">⚿</span>':'')+'</button>').join('')+'</div><div class="progress" aria-label="پیشرفت">'+regions.map((_,i)=>'<i class="'+(i<idx()?'on':'')+'"></i>').join('')+'</div></section>'}
-function home(){page='home';melody();$('#app').innerHTML='<section class="hero"><div class="intro"><div class="eyebrow">دبستان پسران حاج قاسم　·　ریاضی پایه ششم</div><h1>راز جزیره اعشار</h1><span class="subtitle">مأموریت هشت کلید طلایی</span><p>از ساحل اسرارآمیز تا معبد دانایی سفر کن. با حل هر تقسیم، یک کلید طلایی به دست بیاور و راز صندوق گنج را کشف کن.</p><form class="login" id="login"><label for="name">نام و نام خانوادگی دانش‌آموز</label><input id="name" maxlength="75" autocomplete="off" placeholder="نام و نام خانوادگی‌ات را بنویس" required value="'+esc(state.name)+'"><button class="primary">'+(state.name?'ادامه ماجراجویی':'شروع ماجراجویی')+'　✥</button></form></div>'+guide('سلام کاوشگر! من در تمام مسیر همراهتم. آماده‌ای اولین کلید رو پیدا کنیم؟','landingGuide')+'</section>'+map();
+function home(){page='home';melody();$('#app').innerHTML='<section class="hero"><div class="intro"><div class="eyebrow">دبستان پسران حاج قاسم　·　ریاضی پایه ششم</div><h1>راز جزیره اعشار</h1><span class="subtitle">مأموریت هشت کلید طلایی</span><p>اول نامت را بنویس و «شروع ماجراجویی» را بزن. در هر منطقه با استاد یک تقسیم حل کن و کلید بگیر. با کلید هشتم، صندوق را باز کن و از گواهی‌ات عکس بگیر.</p><form class="login" id="login"><label for="name">نام و نام خانوادگی دانش‌آموز</label><input id="name" maxlength="75" autocomplete="off" placeholder="نام و نام خانوادگی‌ات را بنویس" required value="'+esc(state.name)+'"><button class="primary">'+(state.name?'ادامه ماجراجویی':'شروع ماجراجویی')+'　✥</button></form></div>'+guide('سلام کاوشگر! من در تمام مسیر همراهتم. آماده‌ای اولین کلید رو پیدا کنیم؟','landingGuide')+'</section>'+map();
  $('#login').onsubmit=e=>{e.preventDefault();let n=$('#name').value.trim();if(n.split(/\s+/).length<2){$('#name').setCustomValidity('نام و نام خانوادگی‌ات را با فاصله بنویس.');$('#name').reportValidity();return}if(state.name&&n!==state.name){modal('<h3>ماجراجویی تازه برای '+esc(n)+'؟</h3><p>با شروع بازی تازه، پیشرفت قبلی این مرورگر جایگزین می‌شود.</p><button id="newGame" class="primary">شروع بازی تازه</button>');$('#newGame').onclick=()=>{Object.assign(state,{name:n,solved:[],chest:false});resetStep();save();$('#modal').close();openGame()};return}state.name=n;save();openGame()};$('#name').oninput=e=>e.target.setCustomValidity('')}
 function openGame(){idx()===8?(state.chest?certificate():reward()):work();window.scrollTo(0,0)}
 function resetStep(){Object.assign(state,{step:0,tries:0,hint:0,draft:{},method:'board'});message='';errors=[]}
@@ -74,7 +74,7 @@ function check(){
  why.push(digits(v.answer)===digits(m.answer)?'رقم‌ها را پیدا کرده‌ای! جای ممیز را با قسمت صحیح مقسوم مقایسه کن.':'پاسخت را در '+fa(r[3])+' ضرب کن. آیا دوباره به '+fa(r[2])+' می‌رسی؟ روش چکشی هم در دسترس است.');
  }
  if(errors.length){state.tries++;state.hint=Math.max(state.hint,Math.min(3,state.tries));message=['با هم بررسی کنیم. ','عجله نکن. ','اشتباه بخشی از یادگیری است. '][(state.tries-1)%3]+why.join(' ');save();work(false);$('#'+errors[0])?.focus();return}
- if(board&&state.step<m.steps.length-1){state.step++;state.draft={};message='این گام درست بود! حالا رقم بعدی را بررسی کن.';save();note(440);work(false);$('#q').focus();return}
+ if(board&&state.step<m.steps.length-1){state.step++;state.draft={};message='این گام درست بود! حالا رقم بعدی را بررسی کن.';save();note(440);work(false);$('#q')?.focus();return}
  state.solved.push(board?m.answer:norm(v.answer));resetStep();save();reward();celebrate()
 }
 function celebrate(){if(!matchMedia('(prefers-reduced-motion: reduce)').matches){for(let i=0;i<28;i++){const el=document.createElement('i');el.className='spark';el.style.cssText='top:0;left:'+Math.random()*100+'%;background:'+['#ffd570','#55d5bb','#b59aef'][i%3]+';width:7px;height:12px;animation-delay:'+Math.random()*.4+'s';$('#fx').append(el);setTimeout(()=>el.remove(),2400)}}[392,494,587,784].forEach((v,i)=>note(v,i*.13,.3))}
@@ -82,5 +82,30 @@ function reward(){page='reward';melody();const r=regions[idx()-1];$('#app').inne
 function certificate(){if(idx()!==8||!state.chest)return;page='cert';melody();$('#app').innerHTML='<div class="section"><article class="cert"><div class="medal">🏅</div><p>دبستان پسران حاج قاسم</p><h1>گواهی فتح جزیره اعشار</h1><p>نام و نام خانوادگی دانش‌آموز</p><strong>'+esc(state.name)+'</strong><p>عنوان افتخاری　·　قهرمان تقسیم اعشاری</p><p>تعداد مراحل تکمیل‌شده　·　۸ از ۸</p><p>تعداد کلیدهای طلایی　·　۸</p><p>وضعیت　·　مأموریت با موفقیت انجام شد.</p><p>راهنمای آموزشی　·　استاد رضایی</p><footer>آفرین قهرمان! از این صفحه اسکرین‌شات بگیر و برای معلمت ارسال کن.</footer></article></div>'+map()}
 $('#homeBtn').onclick=()=>{home();window.scrollTo(0,0)};$('#mapBtn').onclick=()=>$('#map')?.scrollIntoView();
 document.addEventListener('click',e=>{const node=e.target.closest('[data-region]');if(!node)return;const i=Number(node.dataset.region),r=regions[i];modal('<h2>'+r[1]+' '+r[0]+'</h2><p>'+r[4]+'</p><div class="hint">'+(i<idx()?'کلید این منطقه را به دست آورده‌ای.':i>idx()?'برای ورود، اول کلید منطقهٔ قبلی را پیدا کن.':state.name?'این منطقه آمادهٔ کاوش است.':'نامت را بنویس تا ماجراجویی آغاز شود.')+'</div>'+(i===idx()?'<button id="enter" class="primary" style="margin-top:12px">'+(state.name?'ورود به منطقه':'رفتن به صفحه ورود')+'</button>':''));if($('#enter'))$('#enter').onclick=()=>{$('#modal').close();if(state.name)openGame();else{home();$('#name').focus()}}});
+const renderBoard=work,checkBoard=check;
+function sequence(){return state.step?['dot','q','prod','rem']:['q','prod','rem']}
+work=function(fresh=true){
+ renderBoard(fresh);
+ if(state.method!=='board')return;
+ const r=regions[idx()],steps=divide(r[2],r[3]).steps,s=steps[state.step],order=sequence(),pos=state.draft.cursor||0,k=order[pos];
+ const prompts={q:fa(r[3])+' چند بار در '+fa(s.part)+' جا می‌شود؟ عددش را در خانهٔ روشن بنویس.',prod:'رقمی را که پیدا کردی در '+fa(r[3])+' ضرب کن. '+math(s.q+' × '+r[3]+' = ؟'),rem:'حالا کم کن. چقدر باقی می‌ماند؟ '+math(s.part+' − '+s.prod+' = ؟'),dot:'به رقم '+fa(s.next)+' رسیدیم. آیا درست قبل از آن در عدد اصلی ممیز هست؟'};
+ const active=$('#'+k);
+ for(const id of order){const el=$('#'+id);if(id!==k){const f=el.closest('.field');f.hidden=true;if(order.indexOf(id)<pos)f.insertAdjacentHTML('beforebegin','<small>'+ (id==='dot'?'جای ممیز بررسی شد':fields[id]+'　'+fa(s[id]))+'</small>')}}
+ active.style.outline='3px solid #ffd06a';
+ const form=$('#check');form.querySelector('p').textContent=state.step===0?'از '+fa(s.part)+' شروع کن.':(s.added?'یک صفر به آخر قسمت اعشاری اضافه کن. ':'')+'رقم '+fa(s.next)+' را پایین می‌آوریم تا با '+fa(s.part)+' کار کنیم.';
+ const coach=document.createElement('div');coach.className='hint';coach.innerHTML='<b>استاد رضایی</b><p>'+prompts[k]+'</p>';form.querySelector('.board').before(coach);
+ form.querySelector('.primary').textContent='بررسی و ادامه';
+ if(message)coach.insertAdjacentHTML('beforeend','<small role="status">'+esc(message)+'</small>');
+ if(state.hint)coach.append(...Array.from($('#aids').children));
+};
+check=function(){
+ if(state.method!=='board')return checkBoard();
+ const r=regions[idx()],s=divide(r[2],r[3]).steps[state.step],o=sequence(),v=state.draft,pos=v.cursor||0,k=o[pos],raw=norm(v[k]||'');
+ const correct=k==='dot'?raw===(s.dot?'yes':'no'):/^\d+$/.test(raw)&&Number(raw)===s[k];
+ if(!correct){errors=[k];state.tries++;state.hint=Math.max(state.hint,Math.min(state.tries,3));message={q:'از صفر شروع کن و '+fa(r[3])+' تا '+fa(r[3])+' تا جلو برو. چند گروه جا شد؟',prod:'برای ضرب، '+fa(r[3])+' را '+fa(s.q)+' بار با هم جمع کن.',rem:'از '+fa(s.part)+' شروع کن و '+fa(s.prod)+' تا کم کن.',dot:'در مقسوم نگاه کن. فقط هنگام عبور از ممیز باید در پاسخ هم ممیز بگذاری.'}[k];save();work(false);$('#'+k).focus();return}
+ if(pos===o.length-1)return checkBoard();
+ v.cursor=pos+1;errors=[];message='درست گفتی!';state.hint=0;save();work(false)
+};
+
 soundUI();home();
 </script></body></html>
